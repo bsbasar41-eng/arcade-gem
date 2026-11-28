@@ -1813,14 +1813,30 @@
 
     function revivePlayer() {
       if (state.revivesUsed >= state.maxRevives) return;
-      // Revive is intentionally locked until a server-side TBC ad verification
-      // bridge is connected. A client-side timer must never grant a reward.
+      // Send a request to the Telegram bot. This is NOT ad verification;
+      // only a trusted server-side confirmation may unlock the revive.
+      if (!tg || !tg.sendData) {
+        showToast("OPEN GAME INSIDE TELEGRAM TO REQUEST AD");
+        return;
+      }
       const adOverlay = document.getElementById("adOverlay");
       const adCountdownText = document.getElementById("adCountdownText");
       adOverlay.classList.add("active");
-      adCountdownText.textContent = "Reward ad verification is not connected yet.";
-      setTimeout(() => adOverlay.classList.remove("active"), 2200);
-      showToast("VERIFIED AD BRIDGE NOT CONNECTED");
+      adCountdownText.textContent = "Sending rewarded-ad request to bot...";
+      try {
+        tg.sendData(JSON.stringify({
+          action: "request_tbc_revive",
+          game: "temple_run_3d",
+          score: Math.floor(state.score),
+          revivesUsed: state.revivesUsed
+        }));
+        adCountdownText.textContent = "Request sent. Waiting for bot-side ad verification.";
+        showToast("REVIVE REQUEST SENT");
+      } catch (err) {
+        adCountdownText.textContent = "Could not send request. Please try again.";
+        showToast("REQUEST FAILED");
+      }
+      setTimeout(() => adOverlay.classList.remove("active"), 3000);
     }
 
     function resetGame() {
