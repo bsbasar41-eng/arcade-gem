@@ -878,9 +878,13 @@
     function getGameArtworkSVG(gameId) {
       if (gameId === "temple_run_3d") {
         return `<svg viewBox="0 0 80 60" class="w-16 h-12">
-          <polygon points="15,58 30,22 50,22 65,58" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>
-          <path d="M26 26L23 12l10 7 7-11 7 11 10-7-3 14H26z" fill="#fbbf24"/>
-          <circle cx="40" cy="42" r="5" fill="#ff4da6"/>
+          <defs><linearGradient id="templeGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4a3"/><stop offset="55%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>
+          <path d="M9 55V25L18 13H62L71 25V55Z" fill="#241047" stroke="#fbbf24" stroke-width="2.5"/>
+          <path d="M15 24L24 10H56L65 24L60 30H20Z" fill="url(#templeGold)" stroke="#78350f" stroke-width="1.5"/>
+          <path d="M22 31L29 26L40 29L51 26L58 31L55 47L40 53L25 47Z" fill="url(#templeGold)" stroke="#78350f" stroke-width="2"/>
+          <ellipse cx="31" cy="37" rx="5" ry="6" fill="#160b30"/><ellipse cx="49" cy="37" rx="5" ry="6" fill="#160b30"/>
+          <circle cx="31" cy="37" r="2.8" fill="#22d3ee"/><circle cx="49" cy="37" r="2.8" fill="#22d3ee"/>
+          <path d="M33 45H47L44 49H36Z" fill="#7c2d12"/><path d="M18 55H62" stroke="#fbbf24" stroke-width="3"/>
         </svg>`;
       }
       if (gameId === "stellar_runner") {
