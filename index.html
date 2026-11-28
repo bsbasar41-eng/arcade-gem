@@ -1177,16 +1177,31 @@
       }, 1700);
     }
 
-    function watchRewardedAd() {
+    // Rewarded-ad provider bridge. A real ad SDK must implement
+    // window.ArcadeGemAds.showRewarded({placement}) and resolve true
+    // ONLY after its verified reward callback.
+    async function watchRewardedAd() {
       haptic("medium");
-      runSimulationModal("Playing Rewarded Ad...", "Claiming +50 Gems & +1 Revive Token", () => {
+      const adBridge = window.ArcadeGemAds;
+      if (!adBridge || typeof adBridge.showRewarded !== "function") {
+        showToast("Rewarded ads are not connected yet.");
+        return;
+      }
+      try {
+        const rewarded = await adBridge.showRewarded({ placement: "shop_reward" });
+        if (rewarded !== true) {
+          showToast("Ad not completed. No reward granted.");
+          return;
+        }
         appState.gems += 50;
         appState.revives += 1;
         saveState();
         haptic("success");
-        showToast("🎬 Ad Complete: +50 💎 & +1 Revive!");
+        showToast("🎬 Reward verified: +50 💎 & +1 Revive!");
         renderAllUI();
-      });
+      } catch (err) {
+        showToast("Ad unavailable. Please try again.");
+      }
     }
 
     function simulateStarsPurchase(bundleId) {
