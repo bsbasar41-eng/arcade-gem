@@ -1,1 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARCADE GEM — Neon Crown Game Hub</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       CUSTOM NEON PURPLE & GOLD THEME TOKENS & ANIMATIONS
+       ========================================================================== */
+    :root {
+      --bg-deep: #0b0719;
+      --bg-card: #160f30;
+      --bg-card-elevated: #211647;
+      --neon-purple: #a855f7;
+      --neon-pink: #ec4899;
+      --neon-gold: #fbbf24;
+      --neon-cyan: #22d3ee;
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #241354 0%, #0d0821 52%, #070412 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 88px;
+    }
+
+    /* Subtle cyber grid background */
+    .cyber-bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(168, 85, 247, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(33, 22, 71, 0.86) 0%, rgba(19, 12, 44, 0.94) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(12px);
+    }
+
+    .gold-border-glow {
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.22), inset 0 1px 0 rgba(255, 243, 176, 0.35);
+    }
+
+    .purple-border-glow {
+      border: 1.5px solid rgba(168, 85, 247, 0.55);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.25);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #1c1100;
+      font-weight: 800;
+      border: 1px solid #fef08a;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-gold:active {
+      transform: scale(0.95);
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #9333ea 0%, #581c87 100%);
+      color: #ffffff;
+      font-weight: 700;
+      border: 1px solid rgba(216, 180, 254, 0.45);
+      box-shadow: 0 4px 14px rgba(147, 51, 234, 0.4);
+      transition: transform 0.12s ease;
+    }
+    .btn-purple:active {
+      transform: scale(0.95);
+    }
+
+    /* Hide scrollbar for horizontal carousels */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Tab transitions */
+    .tab-view {
+      display: none;
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-anim {
+      animation: pulseFloat 2.6s ease-in-out infinite;
+    }
+
+    /* Game Canvas styling */
+    #arcadeCanvas {
+      background: radial-gradient(circle at 50% 25%, #2b1668 0%, #0f0826 100%);
+      border-radius: 18px;
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.4);
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="cyber-bg-grid">
+
+  <!-- ==========================================================================
+       1. TOP NAVIGATION HEADER (Brand, Notification Bell & Drawer, Player Pill)
+       ========================================================================== -->
+  <header class="sticky top-0 z-30 glass-panel border-x-0 border-t-0 rounded-b-2xl px-3.5 py-2.5">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <!-- Brand Title + Gold Crown -->
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('home')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 p-0.5 shadow-lg shadow-amber-500/30 flex items-center justify-center">
+          <div class="w-full h-full bg-[#1a103c] rounded-[10px] flex items-center justify-center">
+            <svg viewBox="0 0 36 36" class="w-5 h-5">
+              <path d="M4 26L2 10l9 7 7-11 7 11 9-7-2 16H4zm1 3h26v3H5v-3z" fill="#fbbf24"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1">
+            <span class="font-black text-base tracking-tight bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">ARCADE GEM</span>
+          </div>
+          <span class="block text-[10px] font-semibold text-purple-300/80 -mt-1 tracking-wider uppercase">Neon Crown Hub</span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Gem Pill + Notification Bell + Player Avatar -->
+      <div class="flex items-center gap-2">
+        <!-- Gem Balance Pill -->
+        <button onclick="switchTab('shop')" class="flex items-center gap-1.5 bg-[#120b29]/90 border border-pink-500/40 rounded-full px-2.5 py-1 shadow-inner active:scale-95 transition">
+          <svg viewBox="0 0 36 36" class="w-4 h-4 shrink-0">
+            <polygon points="10,5 26,5 33,14 18,32 3,14" fill="#ff4da6" stroke="#fff" stroke-width="1.5"/>
+            <polygon points="10,5 18,14 3,14" fill="#7ef9ff"/>
+          </svg>
+          <span id="headerGemCount" class="text-xs font-extrabold text-white">3,482</span>
+          <span class="w-4 h-4 rounded-full bg-amber-400 text-[#1a103c] text-[11px] font-black flex items-center justify-center leading-none">+</span>
+        </button>
+
+        <!-- Notification Bell Button -->
+        <div class="relative">
+          <button id="notifBellBtn" onclick="toggleNotifDrawer()" aria-label="Notifications" class="relative w-9 h-9 rounded-full bg-[#1c133d] border border-purple-400/35 flex items-center justify-center text-amber-300 hover:border-amber-400 transition active:scale-90">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="unreadBadge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-rose-500 to-red-600 border border-white text-[10px] font-black text-white flex items-center justify-center shadow">3</span>
+          </button>
+        </div>
+
+        <!-- Player Profile Pill -->
+        <button onclick="switchTab('profile')" class="flex items-center gap-1.5 bg-[#1c133d] border border-amber-400/40 rounded-full pl-1 pr-2.5 py-1 active:scale-95 transition">
+          <div id="headerAvatar" class="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-600 to-amber-400 p-[1.5px] flex items-center justify-center overflow-hidden">
+            <div class="w-full h-full rounded-full bg-[#140d2e] flex items-center justify-center text-xs font-black text-amber-300" id="headerAvatarInitial">B</div>
+          </div>
+          <div class="text-left leading-none">
+            <div id="headerUserName" class="text-[11px] font-bold text-white max-w-[64px] truncate">Basar</div>
+            <div id="headerUserLevel" class="text-[9px] font-extrabold text-amber-400 mt-0.5">Lv.42</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION DROPDOWN DRAWER -->
+  <div id="notifDrawer" class="fixed inset-x-0 top-[62px] z-40 max-w-lg mx-auto px-3.5 hidden">
+    <div class="glass-panel gold-border-glow rounded-2xl p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400 text-sm">📢</span>
+          <h3 class="text-sm font-extrabold text-white tracking-wide">Admin Announcements</h3>
+        </div>
+        <button onclick="markAllNotificationsRead()" class="text-[11px] font-bold text-amber-300 hover:underline">Mark all read</button>
+      </div>
+      <div id="notifList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MAIN CONTENT CONTAINER (5 SPA TABS)
+       ========================================================================== -->
+  <main class="max-w-lg mx-auto px-3.5 pt-3.5 space-y-4">
+
+    <!-- ========================================================================
+         VIEW 1: HOME / GAME HUB
+         ======================================================================== -->
+    <section id="view-home" class="tab-view active space-y-4">
+      <!-- Featured Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl gold-border-glow bg-gradient-to-br from-[#2e1569] via-[#1c0e45] to-[#11082b] p-4 shadow-xl">
+        <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-8 -bottom-10 w-36 h-36 rounded-full bg-fuchsia-500/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex items-center justify-between gap-3">
+          <div class="space-y-1.5 flex-1">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40">
+              👑 Featured Title
+            </span>
+            <h1 class="text-xl font-black text-white leading-tight">
+              Temple Run 3D
+              <span class="block text-xs font-bold text-purple-200">Neon Crown Edition</span>
+            </h1>
+            <p class="text-[11px] text-purple-200/80 leading-snug">
+              Sprint across ancient neon bridges, dodge spiked logs &amp; collect rare diamonds!
+            </p>
+            <div class="pt-1 flex items-center gap-2">
+              <button onclick="launchArcadeGame('temple_run_3d')" class="btn-gold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                <span>▶</span> Play Now
+              </button>
+              <span class="text-[11px] font-bold text-amber-300/90">Best: <strong id="heroBestScore">5,680</strong></span>
+            </div>
+          </div>
+
+          <!-- Custom Neon Crown 3D Runner Artwork -->
+          <div class="w-28 h-28 shrink-0 rounded-2xl bg-gradient-to-b from-purple-700/40 to-indigo-950/80 border border-amber-300/35 flex items-center justify-center relative float-anim">
+            <svg viewBox="0 0 100 100" class="w-24 h-24">
+              <defs>
+                <linearGradient id="heroCrown" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="heroBeam" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#e879f9" stop-opacity="0.7"/>
+                  <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <polygon points="20,90 38,48 62,48 80,90" fill="url(#heroBeam)"/>
+              <line x1="38" y1="48" x2="20" y2="90" stroke="#fbbf24" stroke-width="2"/>
+              <line x1="62" y1="48" x2="80" y2="90" stroke="#fbbf24" stroke-width="2"/>
+              <path d="M24 52L19 24l18 13 13-20 13 20 18-13-5 28H24zm2 5h48v6H26v-6z" fill="url(#heroCrown)" stroke="#78350f" stroke-width="2"/>
+              <circle cx="50" cy="14" r="4" fill="#22d3ee"/>
+              <circle cx="25" cy="72" r="5" fill="#ff4da6"/>
+              <circle cx="75" cy="76" r="4" fill="#fde047"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Check-In & Streak Bar -->
+      <div class="glass-panel rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <h2 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+              <span>🔥</span> Daily Check-In &amp; Streak
+            </h2>
+            <p class="text-[11px] text-purple-300">Streak: <strong id="streakDaysText" class="text-amber-300">4 Days</strong> • Claim daily Gems &amp; Revive</p>
+          </div>
+          <button id="claimDailyBtn" onclick="claimDailyReward()" class="btn-gold px-3 py-1.5 rounded-xl text-xs">
+            Claim +50 💎
+          </button>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 text-center" id="dailyStreakGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- My Games 2-Column Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-black text-white tracking-wide flex items-center gap-1.5">
+            <span>🎮</span> My Games
+          </h2>
+          <button onclick="switchTab('games')" class="text-xs font-bold text-amber-300 hover:underline">View All →</button>
+        </div>
+
+        <div id="homeGamesGrid" class="grid grid-cols-2 gap-3">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 2: GAMES FULL CATALOG
+         ======================================================================== -->
+    <section id="view-games" class="tab-view space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-lg font-black text-white">Arcade Catalog</h1>
+          <p class="text-xs text-purple-300">Play any game to earn Gems, Score &amp; XP</p>
+        </div>
+        <div class="glass-panel rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-300">
+          ❤️ Revives: <span id="catalogReviveCount">5</span>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="filterGames('all', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 text-[#1a103c]">All Games</button>
+        <button onclick="filterGames('runner', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold glass-panel text-purple-200">3D Runner</button>
+        <button onclick="filterGames('action', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold glass-panel text-purple-200">Action</button>
+        <button onclick="filterGames('shooter', this)" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold glass-panel text-purple-200">Shooter</button>
+      </div>
+
+      <div id="fullGamesList" class="space-y-3">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 3: GLOBAL LEADERBOARD
+         ======================================================================== -->
+    <section id="view-leaderboard" class="tab-view space-y-4">
+      <!-- Header + Weekly Countdown -->
+      <div class="text-center space-y-1">
+        <h1 class="text-lg font-black tracking-wide bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
+          GLOBAL RANKING
+        </h1>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-panel text-[11px] font-bold text-purple-200">
+          <span>⏳</span> Weekly Reset in: <span id="weeklyCountdown" class="text-amber-300 font-extrabold">04d 18h 42m 19s</span>
+        </div>
+      </div>
+
+      <!-- Top 3 Podium Cards -->
+      <div class="grid grid-cols-3 gap-2 items-end pt-4 pb-1" id="podiumContainer">
+        <!-- 2nd Place -->
+        <div class="glass-panel rounded-2xl p-2.5 text-center border border-slate-300/45 relative">
+          <div class="w-7 h-7 mx-auto -mt-6 mb-1 rounded-full bg-gradient-to-b from-slate-200 to-slate-400 text-slate-900 font-black text-xs flex items-center justify-center border-2 border-white shadow">2</div>
+          <div class="w-11 h-11 mx-auto rounded-full bg-gradient-to-tr from-slate-400 to-cyan-300 p-0.5 mb-1">
+            <div class="w-full h-full rounded-full bg-[#181038] flex items-center justify-center font-black text-sm text-cyan-200">SQ</div>
+          </div>
+          <div class="text-xs font-extrabold text-white truncate" id="podium2Name">StellarQueen</div>
+          <div class="text-[11px] font-black text-slate-300 mt-0.5" id="podium2Score">1,310,400</div>
+          <div class="text-[9px] text-purple-300 font-semibold">pts</div>
+        </div>
+
+        <!-- 1st Place (Elevated Gold Crown Podium) -->
+        <div class="glass-panel gold-border-glow rounded-2xl p-3 text-center bg-gradient-to-b from-amber-500/20 to-[#181038] relative -translate-y-2">
+          <div class="w-8 h-8 mx-auto -mt-7 mb-1 rounded-full bg-gradient-to-b from-yellow-300 to-amber-500 text-[#1c1100] font-black text-xs flex items-center justify-center border-2 border-white shadow-lg">👑</div>
+          <div class="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-amber-300 via-yellow-500 to-orange-500 p-0.5 mb-1 shadow-md shadow-amber-500/30">
+            <div class="w-full h-full rounded-full bg-[#181038] flex items-center justify-center font-black text-base text-amber-300">AP</div>
+          </div>
+          <div class="text-xs font-black text-amber-300 truncate" id="podium1Name">ApexPredator</div>
+          <div class="text-xs font-black text-white mt-0.5" id="podium1Score">1,485,900</div>
+          <div class="text-[9px] text-amber-200/80 font-bold">pts • 1st</div>
+        </div>
+
+        <!-- 3rd Place -->
+        <div class="glass-panel rounded-2xl p-2.5 text-center border border-orange-400/45 relative">
+          <div class="w-7 h-7 mx-auto -mt-6 mb-1 rounded-full bg-gradient-to-b from-amber-600 to-orange-800 text-white font-black text-xs flex items-center justify-center border-2 border-amber-200 shadow">3</div>
+          <div class="w-11 h-11 mx-auto rounded-full bg-gradient-to-tr from-orange-500 to-amber-300 p-0.5 mb-1">
+            <div class="w-full h-full rounded-full bg-[#181038] flex items-center justify-center font-black text-sm text-orange-200">CN</div>
+          </div>
+          <div class="text-xs font-extrabold text-white truncate" id="podium3Name">CyberNomad</div>
+          <div class="text-[11px] font-black text-orange-300 mt-0.5" id="podium3Score">1,272,150</div>
+          <div class="text-[9px] text-purple-300 font-semibold">pts</div>
+        </div>
+      </div>
+
+      <!-- Ranked List (4th to 10th+ dynamically including live player rank) -->
+      <div class="glass-panel rounded-2xl p-3 space-y-2" id="leaderboardList">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 4: SHOP & MONETIZATION (Rewarded Ads, Gem Skins, Telegram Stars)
+         ======================================================================== -->
+    <section id="view-shop" class="tab-view space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-lg font-black text-white">Neon Crown Shop</h1>
+          <p class="text-xs text-purple-300">Unlock skins, revives &amp; VIP bundles</p>
+        </div>
+        <div class="glass-panel rounded-full px-3 py-1 flex items-center gap-1.5 border border-pink-500/40">
+          <span class="text-xs">💎</span>
+          <span id="shopGemBalance" class="text-xs font-black text-white">3,482</span>
+        </div>
+      </div>
+
+      <!-- Free Rewarded Ad Simulation Card -->
+      <div class="glass-panel gold-border-glow rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="space-y-1">
+          <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase">Free Reward</span>
+          <h2 class="text-sm font-black text-white">Watch Short Ad</h2>
+          <p class="text-[11px] text-purple-200">Instant <strong class="text-pink-300">+50 Gems</strong> &amp; <strong class="text-amber-300">+1 Revive</strong></p>
+        </div>
+        <button onclick="watchRewardedAd()" class="btn-gold px-3.5 py-2.5 rounded-xl text-xs shrink-0 flex items-center gap-1.5">
+          <span>🎬</span> Watch Ad
+        </button>
+      </div>
+
+      <!-- Character Skins (Gem Shop) -->
+      <div>
+        <h2 class="text-sm font-black text-white mb-2 flex items-center gap-1.5">
+          <span>🧥</span> Runner &amp; Hero Skins
+        </h2>
+        <div class="grid grid-cols-3 gap-2.5" id="skinsShopGrid">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Revive Packs -->
+      <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-purple-600/30 border border-purple-400/40 flex items-center justify-center text-xl">❤️‍🔥</div>
+          <div>
+            <h3 class="text-xs font-extrabold text-white">Revive Token Pack (+3)</h3>
+            <p class="text-[11px] text-purple-300">Current Revives: <strong id="shopReviveCount" class="text-amber-300">5</strong></p>
+          </div>
+        </div>
+        <button onclick="buyRevivePack()" class="btn-purple px-3 py-2 rounded-xl text-xs font-extrabold">
+          150 💎
+        </button>
+      </div>
+
+      <!-- Telegram Stars VIP Bundles -->
+      <div>
+        <h2 class="text-sm font-black text-white mb-2 flex items-center gap-1.5">
+          <span>⭐</span> Telegram Stars VIP Bundles
+        </h2>
+        <div class="space-y-2.5" id="starsBundlesList">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VIEW 5: PLAYER PROFILE & PROGRESSION
+         ======================================================================== -->
+    <section id="view-profile" class="tab-view space-y-4">
+      <!-- Profile Card + Animated XP Progress Bar -->
+      <div class="glass-panel gold-border-glow rounded-3xl p-4">
+        <div class="flex items-center gap-3.5">
+          <div class="relative">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 p-0.5 shadow-lg">
+              <div id="profileAvatarBox" class="w-full h-full rounded-full bg-[#150d30] flex items-center justify-center text-2xl font-black text-amber-300 overflow-hidden">
+                B
+              </div>
+            </div>
+            <span id="profileLevelBadge" class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-amber-400 text-[#1a103c] text-[10px] font-black whitespace-nowrap border border-white">
+              Level 42
+            </span>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 id="profileDisplayName" class="text-lg font-black text-white truncate">Basar</h1>
+              <span class="px-1.5 py-0.5 rounded bg-purple-500/30 border border-purple-400/40 text-[9px] font-extrabold text-amber-300 uppercase" id="equippedSkinTag">Neon Hoodie</span>
+            </div>
+            <p class="text-[11px] text-purple-300 mt-0.5">Telegram Arcade Champion</p>
+
+            <!-- XP Progress Bar -->
+            <div class="mt-2.5">
+              <div class="flex justify-between text-[10px] font-bold mb-1">
+                <span class="text-purple-200">Experience</span>
+                <span id="profileXpText" class="text-amber-300">8,500 / 10,000 XP</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#0c071f] border border-purple-400/30 overflow-hidden p-[1px]">
+                <div id="profileXpBar" class="h-full rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-amber-400 transition-all duration-500" style="width: 85%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2x3 Player Stats Grid -->
+      <div>
+        <h2 class="text-xs font-black uppercase tracking-wider text-purple-300 mb-2">Player Stats</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="glass-panel rounded-2xl p-2.5 text-center">
+            <div class="text-[10px] text-purple-300 font-semibold">Total Score</div>
+            <div id="statTotalScore" class="text-sm font-black text-white mt-0.5">1,245,890</div>
+          </div>
+          <div class="glass-panel rounded-2xl p-2.5 text-center">
+            <div class="text-[10px] text-purple-300 font-semibold">Gems Collected</div>
+            <div id="statGemsCollected" class="text-sm font-black text-pink-400 mt-0.5">3,482</div>
+          </div>
+          <div class="glass-panel rounded-2xl p-2.5 text-center">
+            <div class="text-[10px] text-purple-300 font-semibold">Games Played</div>
+            <div id="statGamesPlayed" class="text-sm font-black text-cyan-300 mt-0.5">56</div>
+          </div>
+          <div class="glass-panel rounded-2xl p-2.5 text-center">
+            <div class="text-[10px] text-purple-300 font-semibold">Highest Rank</div>
+            <div id="statHighestRank" class="text-sm font-black text-amber-300 mt-0.5">#4 Global</div>
+          </div>
+          <div class="glass-panel rounded-2xl p-2.5 text-center">
+            <div class="text-[10px] text-purple-300 font-semibold">Achievements</div>
+            <div id="statAchievements" class="text-sm font-black text-emerald-300 mt-0.5">3 / 4</div>
+          </div>
+          <div class="glass-panel rounded-2xl p-2.5 text-center">
+            <div class="text-[10px] text-purple-300 font-semibold">Win Streak</div>
+            <div id="statWinStreak" class="text-sm font-black text-orange-300 mt-0.5">4 Days</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Achievements Badges Grid -->
+      <div>
+        <h2 class="text-xs font-black uppercase tracking-wider text-purple-300 mb-2">Achievements</h2>
+        <div class="grid grid-cols-4 gap-2" id="achievementsGrid">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Recent Activity Feed -->
+      <div>
+        <h2 class="text-xs font-black uppercase tracking-wider text-purple-300 mb-2">Recent Activity</h2>
+        <div class="glass-panel rounded-2xl p-3 space-y-2.5" id="recentActivityList">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       2. BOTTOM TAB NAVIGATION BAR (5 Interactive Views)
+       ========================================================================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass-panel border-x-0 border-b-0 rounded-t-2xl px-2 py-1.5">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-300 bg-purple-600/25">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span class="text-[10px] font-extrabold mt-0.5">Home</span>
+      </button>
+
+      <button onclick="switchTab('games')" data-tab="games" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Games</span>
+      </button>
+
+      <button onclick="switchTab('leaderboard')" data-tab="leaderboard" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Leaderboard</span>
+      </button>
+
+      <button onclick="switchTab('shop')" data-tab="shop" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Shop</span>
+      </button>
+
+      <button onclick="switchTab('profile')" data-tab="profile" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-purple-300">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span class="text-[10px] font-bold mt-0.5">Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==========================================================================
+       3. PLAYABLE MINI-GAME MODAL OVERLAY
+       ========================================================================== -->
+  <div id="arcadeGameModal" class="fixed inset-0 z-50 bg-[#070414]/95 backdrop-blur-md hidden flex-col justify-between p-3.5">
+    <div class="max-w-lg w-full mx-auto flex items-center justify-between">
+      <div>
+        <h2 id="modalGameTitle" class="text-base font-black text-amber-300">Temple Run 3D</h2>
+        <p id="modalGameHint" class="text-[11px] text-purple-300">Tap Left / Right or Swipe to dodge &amp; collect Diamonds!</p>
+      </div>
+      <button onclick="closeArcadeModal()" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-white font-black">✕</button>
+    </div>
+
+    <!-- Live Round HUD -->
+    <div class="max-w-lg w-full mx-auto flex items-center justify-between glass-panel rounded-2xl px-4 py-2 my-2">
+      <div class="text-xs font-bold text-purple-200">Score: <strong id="roundScore" class="text-amber-300 text-sm">0</strong></div>
+      <div class="text-xs font-bold text-purple-200">Gems: <strong id="roundGems" class="text-pink-400 text-sm">0</strong> 💎</div>
+      <div class="text-xs font-bold text-purple-200">Speed: <strong id="roundSpeed" class="text-cyan-300 text-sm">1.0x</strong></div>
+    </div>
+
+    <!-- Interactive HTML5 Canvas -->
+    <div class="max-w-lg w-full mx-auto flex-1 flex items-center justify-center min-h-0">
+      <canvas id="arcadeCanvas" class="w-full h-full max-h-[430px]"></canvas>
+    </div>
+
+    <!-- Touch Controls + Round Over Banner -->
+    <div class="max-w-lg w-full mx-auto pt-2.5">
+      <div id="roundControls" class="grid grid-cols-3 gap-2.5">
+        <button onpointerdown="miniGameInput('left')" class="btn-purple py-3.5 rounded-2xl text-sm font-black">◀ LEFT</button>
+        <button onpointerdown="miniGameInput('action')" class="btn-gold py-3.5 rounded-2xl text-sm font-black">⚡ BOOST / JUMP</button>
+        <button onpointerdown="miniGameInput('right')" class="btn-purple py-3.5 rounded-2xl text-sm font-black">RIGHT ▶</button>
+      </div>
+
+      <div id="roundOverBox" class="hidden glass-panel gold-border-glow rounded-2xl p-3.5 text-center space-y-2">
+        <div class="text-base font-black text-white">Round Complete!</div>
+        <div class="text-xs text-purple-200">
+          Earned <strong id="earnedScoreText" class="text-amber-300">+0 pts</strong>,
+          <strong id="earnedGemsText" class="text-pink-400">+0 💎</strong> &amp;
+          <strong id="earnedXpText" class="text-cyan-300">+0 XP</strong>
+        </div>
+        <div class="flex gap-2 justify-center pt-1">
+          <button id="roundReviveBtn" onclick="useRoundRevive()" class="btn-purple px-4 py-2 rounded-xl text-xs">❤️‍🔥 Revive (<span id="modalReviveLeft">5</span>)</button>
+          <button onclick="restartMiniGame()" class="btn-gold px-4 py-2 rounded-xl text-xs">Play Again</button>
+          <button onclick="closeArcadeModal()" class="glass-panel px-4 py-2 rounded-xl text-xs font-bold">Collect &amp; Exit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       4. AD / TELEGRAM STARS SIMULATION MODAL & TOAST
+       ========================================================================== -->
+  <div id="simOverlay" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-5">
+    <div class="glass-panel gold-border-glow rounded-3xl p-6 max-w-xs w-full text-center space-y-3">
+      <div class="w-12 h-12 mx-auto rounded-full border-4 border-amber-400/30 border-t-amber-400 animate-spin"></div>
+      <h3 id="simTitle" class="text-base font-black text-amber-300">Processing...</h3>
+      <p id="simSubtitle" class="text-xs text-purple-200">Please wait 2 seconds...</p>
+    </div>
+  </div>
+
+  <div id="toastMsg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gradient-to-r from-purple-700 to-pink-600 border border-amber-300/70 text-xs font-extrabold text-white shadow-xl opacity-0 pointer-events-none transition-all duration-200 whitespace-nowrap">
+    Reward Claimed!
+  </div>
+
+  <!-- ==========================================================================
+       5. JAVASCRIPT APPLICATION LOGIC, STATE & EMBEDDED ARCADE ENGINE
+       ========================================================================== -->
+  <script>
+    // --------------------------------------------------------------------------
+    // A. TELEGRAM WEBAPP INITIALIZATION & SAFE BROWSER FALLBACK
+    // --------------------------------------------------------------------------
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    let tgUser = {
+      id: "local_player",
+      first_name: "Basar",
+      username: "Basar",
+      photo_url: ""
+    };
+
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor("#0b0719");
+        if (tg.setBackgroundColor) tg.setBackgroundColor("#0b0719");
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          tgUser = { ...tgUser, ...tg.initDataUnsafe.user };
+        }
+      } catch (err) {
+        console.warn("Telegram WebApp fallback mode active.");
+      }
+    }
+
+    function haptic(type = "light") {
+      if (tg && tg.HapticFeedback) {
+        try {
+          if (type === "success" || type === "error") {
+            tg.HapticFeedback.notificationOccurred(type);
+          } else {
+            tg.HapticFeedback.impactOccurred(type);
+          }
+        } catch (e) {}
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // B. PERSISTENT STATE (localStorage)
+    // --------------------------------------------------------------------------
+    const STORAGE_KEY = "arcade_gem_hub_state_v1";
+
+    const DEFAULT_STATE = {
+      gems: 3482,
+      totalScore: 1245890,
+      level: 42,
+      xp: 8500,
+      nextLevelXp: 10000,
+      gamesPlayed: 56,
+      revives: 5,
+      streakDays: 4,
+      dailyClaimedToday: false,
+      equippedSkin: "Neon Hoodie",
+      ownedSkins: ["Neon Hoodie"],
+      highScores: {
+        temple_run_3d: 5680,
+        stellar_runner: 4250,
+        neon_slash: 3890,
+        crown_quest: 3120,
+        astro_blaster: 4910
+      },
+      notifications: [
+        { id: 1, title: "👑 Season 4 Neon Crown Tournament", body: "Top 10 players win exclusive Telegram Stars & Gold Crown skin!", time: "12m ago", unread: true },
+        { id: 2, title: "💎 Double Diamond Weekend", body: "Collect 2x diamonds on Temple Run 3D & Astro Blaster!", time: "2h ago", unread: true },
+        { id: 3, title: "🎁 Daily Streak Bonus Ready", body: "Keep your streak alive to unlock +150 Gems on Day 7.", time: "1d ago", unread: true }
+      ],
+      recentActivity: [
+        { game: "Temple Run 3D", score: 5680, gems: 24, time: "Just now" },
+        { game: "Neon Slash", score: 890, gems: 12, time: "25m ago" },
+        { game: "Stellar Runner", score: 450, gems: 8, time: "1h ago" }
+      ]
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          highScores: { ...DEFAULT_STATE.highScores, ...(parsed.highScores || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    // --------------------------------------------------------------------------
+    // C. STATIC CATALOGS (Games, Skins, Stars Bundles, Achievements, Rivals)
+    // --------------------------------------------------------------------------
+    const GAMES_CATALOG = [
+      {
+        id: "temple_run_3d",
+        title: "Temple Run 3D",
+        subtitle: "Neon Crown Edition",
+        category: "runner",
+        desc: "Sprint across elevated stone bridges & dodge spiked logs.",
+        mode: "runner",
+        accent: "from-amber-500/30 to-purple-900/80",
+        badge: "HOT"
+      },
+      {
+        id: "stellar_runner",
+        title: "Stellar Runner",
+        subtitle: "Hyperdrive Dash",
+        category: "runner",
+        desc: "Pilot a neon starship through cosmic asteroid lanes.",
+        mode: "runner",
+        accent: "from-cyan-500/30 to-indigo-950/80",
+        badge: "NEW"
+      },
+      {
+        id: "neon_slash",
+        title: "Neon Slash",
+        subtitle: "Cyber Blade Arena",
+        category: "action",
+        desc: "Slice incoming neon orbs & avoid plasma mines.",
+        mode: "slash",
+        accent: "from-pink-500/30 to-purple-950/80",
+        badge: "2X XP"
+      },
+      {
+        id: "crown_quest",
+        title: "Crown Quest",
+        subtitle: "Royal Gem Hunt",
+        category: "action",
+        desc: "Catch falling royal crowns & pink diamonds in time.",
+        mode: "slash",
+        accent: "from-yellow-500/30 to-fuchsia-950/80",
+        badge: "VIP"
+      },
+      {
+        id: "astro_blaster",
+        title: "Astro Blaster",
+        subtitle: "Galactic Defense",
+        category: "shooter",
+        desc: "Blast alien drones and collect energy crystals.",
+        mode: "shooter",
+        accent: "from-violet-500/30 to-slate-950/80",
+        badge: "TOP"
+      }
+    ];
+
+    const SKINS_CATALOG = [
+      { id: "Neon Hoodie", name: "Neon Hoodie", price: 0, icon: "🧥", color: "from-purple-500 to-indigo-700" },
+      { id: "Cyber Crown", name: "Cyber Crown", price: 650, icon: "👑", color: "from-amber-400 to-orange-600" },
+      { id: "Gold Aura", name: "Gold Aura", price: 1200, icon: "⚡", color: "from-yellow-300 to-amber-600" }
+    ];
+
+    const STARS_BUNDLES = [
+      { id: "stars_starter", title: "Starter Crown Pack", desc: "+500 Gems & +2 Revives", stars: 50, gems: 500, revives: 2 },
+      { id: "stars_pro", title: "Neon Champion Chest", desc: "+1,500 Gems & +5 Revives", stars: 120, gems: 1500, revives: 5 },
+      { id: "stars_royal", title: "Royal Sovereign Vault", desc: "+4,000 Gems & +15 Revives", stars: 299, gems: 4000, revives: 15 }
+    ];
+
+    const ACHIEVEMENTS_LIST = [
+      { id: "first_win", name: "First Win", icon: "🏅", check: s => s.gamesPlayed >= 1 },
+      { id: "gem_master", name: "Gem Master", icon: "💎", check: s => s.gems >= 1000 },
+      { id: "high_scorer", name: "High Scorer", icon: "🏆", check: s => s.totalScore >= 500000 },
+      { id: "level_50", name: "Level 50", icon: "👑", check: s => s.level >= 50 }
+    ];
+
+    const BASE_RIVALS = [
+      { name: "ApexPredator", score: 1485900, gems: 4920 },
+      { name: "StellarQueen", score: 1310400, gems: 4210 },
+      { name: "CyberNomad", score: 1272150, gems: 3890 },
+      { name: "NeonNinja", score: 1180500, gems: 3120 },
+      { name: "AstroAce", score: 1095400, gems: 2940 },
+      { name: "ValkyrieX", score: 982300, gems: 2610 },
+      { name: "ShadowPulse", score: 874200, gems: 2340 },
+      { name: "LunaStrike", score: 790100, gems: 1980 },
+      { name: "PixelKnight", score: 685000, gems: 1750 }
+    ];
+
+    // --------------------------------------------------------------------------
+    // D. UI RENDERING & NAVIGATION
+    // --------------------------------------------------------------------------
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.style.opacity = "1";
+      el.style.transform = "translate(-50%, 4px)";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translate(-50%, 0)";
+      }, 1800);
+    }
+
+    function switchTab(tabId) {
+      haptic("light");
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById(`view-${tabId}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabId;
+        btn.classList.toggle("text-amber-300", isCurrent);
+        btn.classList.toggle("bg-purple-600/25", isCurrent);
+        btn.classList.toggle("text-purple-300", !isCurrent);
+      });
+
+      document.getElementById("notifDrawer").classList.add("hidden");
+      renderAllUI();
+    }
+
+    function toggleNotifDrawer() {
+      haptic("light");
+      const drawer = document.getElementById("notifDrawer");
+      drawer.classList.toggle("hidden");
+    }
+
+    function markAllNotificationsRead() {
+      appState.notifications.forEach(n => n.unread = false);
+      saveState();
+      renderNotifications();
+      showToast("All notifications marked as read");
+    }
+
+    function getGameArtworkSVG(gameId) {
+      if (gameId === "temple_run_3d") {
+        return `<svg viewBox="0 0 80 60" class="w-16 h-12">
+          <polygon points="15,58 30,22 50,22 65,58" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M26 26L23 12l10 7 7-11 7 11 10-7-3 14H26z" fill="#fbbf24"/>
+          <circle cx="40" cy="42" r="5" fill="#ff4da6"/>
+        </svg>`;
+      }
+      if (gameId === "stellar_runner") {
+        return `<svg viewBox="0 0 80 60" class="w-16 h-12">
+          <path d="M40 8 L54 44 L40 36 L26 44 Z" fill="#22d3ee" stroke="#fff" stroke-width="1.8"/>
+          <circle cx="40" cy="24" r="4" fill="#fbbf24"/>
+          <path d="M34 44 L40 56 L46 44 Z" fill="#ec4899"/>
+        </svg>`;
+      }
+      if (gameId === "neon_slash") {
+        return `<svg viewBox="0 0 80 60" class="w-16 h-12">
+          <line x1="18" y1="48" x2="62" y2="12" stroke="#ec4899" stroke-width="5" stroke-linecap="round"/>
+          <line x1="22" y1="12" x2="58" y2="48" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="40" cy="30" r="7" fill="#fde047"/>
+        </svg>`;
+      }
+      if (gameId === "crown_quest") {
+        return `<svg viewBox="0 0 80 60" class="w-16 h-12">
+          <path d="M18 44L14 18l15 11 11-17 11 17 15-11-4 26H18z" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
+          <polygon points="40,26 46,34 40,42 34,34" fill="#ff4da6"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 80 60" class="w-16 h-12">
+        <polygon points="40,10 60,46 40,38 20,46" fill="#a855f7" stroke="#fde047" stroke-width="2"/>
+        <circle cx="40" cy="28" r="5" fill="#22d3ee"/>
+        <line x1="40" y1="2" x2="40" y2="10" stroke="#fbbf24" stroke-width="3"/>
+      </svg>`;
+    }
+
+    function renderNotifications() {
+      const unreadCount = appState.notifications.filter(n => n.unread).length;
+      const badge = document.getElementById("unreadBadge");
+      badge.textContent = unreadCount;
+      badge.style.display = unreadCount > 0 ? "flex" : "none";
+
+      const listEl = document.getElementById("notifList");
+      listEl.innerHTML = appState.notifications.map(n => `
+        <div class="p-2.5 rounded-xl ${n.unread ? "bg-purple-600/25 border border-amber-400/40" : "bg-[#120b29]/70 border border-purple-500/20"}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-white">${n.title}</span>
+            <span class="text-[10px] text-purple-300 shrink-0">${n.time}</span>
+          </div>
+          <p class="text-[11px] text-purple-200/85 mt-1 leading-snug">${n.body}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderGames() {
+      // Home 2-column grid (first 4 games)
+      const homeGrid = document.getElementById("homeGamesGrid");
+      homeGrid.innerHTML = GAMES_CATALOG.slice(0, 4).map(g => `
+        <div class="glass-panel rounded-2xl p-3 flex flex-col justify-between bg-gradient-to-b ${g.accent} relative overflow-hidden">
+          <span class="absolute top-2.5 right-2.5 px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-[9px] font-black text-amber-300">${g.badge}</span>
+          <div class="h-16 rounded-xl bg-[#0d0722]/75 border border-white/10 flex items-center justify-center mb-2.5">
+            ${getGameArtworkSVG(g.id)}
+          </div>
+          <div>
+            <h3 class="text-xs font-black text-white leading-tight">${g.title}</h3>
+            <p class="text-[10px] text-purple-200/80 mt-0.5 line-clamp-2">${g.desc}</p>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between gap-1">
+            <span class="text-[10px] font-bold text-amber-300">Best: ${(appState.highScores[g.id] || 0).toLocaleString()}</span>
+            <button onclick="launchArcadeGame('${g.id}')" class="btn-gold px-3 py-1 rounded-lg text-[11px]">PLAY</button>
+          </div>
+        </div>
+      `).join("");
+
+      renderFilteredCatalog("all");
+    }
+
+    function filterGames(category, btnEl) {
+      if (btnEl) {
+        document.querySelectorAll(".cat-pill").forEach(b => {
+          b.className = "cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold glass-panel text-purple-200";
+        });
+        btnEl.className = "cat-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 text-[#1a103c]";
+      }
+      renderFilteredCatalog(category);
+    }
+
+    function renderFilteredCatalog(category) {
+      const list = document.getElementById("fullGamesList");
+      const items = category === "all" ? GAMES_CATALOG : GAMES_CATALOG.filter(g => g.category === category);
+      list.innerHTML = items.map(g => `
+        <div class="glass-panel rounded-2xl p-3 flex items-center gap-3 bg-gradient-to-r ${g.accent}">
+          <div class="w-16 h-16 shrink-0 rounded-xl bg-[#0c071e]/80 border border-amber-400/30 flex items-center justify-center">
+            ${getGameArtworkSVG(g.id)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h3 class="text-sm font-black text-white truncate">${g.title}</h3>
+              <span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-[9px] font-black text-amber-300">${g.badge}</span>
+            </div>
+            <p class="text-[11px] text-purple-200/85 line-clamp-1 mt-0.5">${g.desc}</p>
+            <div class="text-[10px] font-bold text-amber-300 mt-1">High Score: ${(appState.highScores[g.id] || 0).toLocaleString()} pts</div>
+          </div>
+          <button onclick="launchArcadeGame('${g.id}')" class="btn-gold px-3.5 py-2 rounded-xl text-xs shrink-0">Play</button>
+        </div>
+      `).join("");
+    }
+
+    function renderDailyStreak() {
+      document.getElementById("streakDaysText").textContent = `${appState.streakDays} Days`;
+      const btn = document.getElementById("claimDailyBtn");
+      if (appState.dailyClaimedToday) {
+        btn.textContent = "Claimed ✓";
+        btn.disabled = true;
+        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+      } else {
+        btn.textContent = "Claim +50 💎";
+        btn.disabled = false;
+        btn.className = "btn-gold px-3 py-1.5 rounded-xl text-xs";
+      }
+
+      const grid = document.getElementById("dailyStreakGrid");
+      const rewards = [20, 30, 40, 50, 75, 100, 150];
+      grid.innerHTML = rewards.map((amt, idx) => {
+        const day = idx + 1;
+        const done = day <= appState.streakDays;
+        return `
+          <div class="rounded-xl py-1.5 px-1 border ${done ? "bg-amber-400/20 border-amber-400/60 text-amber-300" : "bg-[#110a26]/80 border-purple-500/20 text-purple-300/70"}">
+            <div class="text-[9px] font-extrabold">D${day}</div>
+            <div class="text-[10px] font-black mt-0.5">${done ? "✓" : amt}</div>
+          </div>
+        `;
+      }).join("");
+    }
+    function claimDailyReward() {
+      if (appState.dailyClaimedToday) return;
+      appState.dailyClaimedToday = true;
+      appState.streakDays = Math.min(7, appState.streakDays + 1);
+      appState.gems += 50;
+      appState.revives += 1;
+      addXp(250);
+      saveState();
+      haptic("success");
+      showToast("🎉 Daily Reward: +50 💎 & +1 Revive!");
+      renderAllUI();
+    }
+
+    function renderLeaderboard() {
+      const playerName = tgUser.first_name || "Basar";
+      const allPlayers = [
+        ...BASE_RIVALS,
+        { name: `${playerName} (You)`, score: appState.totalScore, gems: appState.gems, isMe: true }
+      ].sort((a, b) => b.score - a.score);
+
+      // Update top 3 podiums dynamically
+      if (allPlayers[0]) {
+        document.getElementById("podium1Name").textContent = allPlayers[0].name;
+        document.getElementById("podium1Score").textContent = allPlayers[0].score.toLocaleString();
+      }
+      if (allPlayers[1]) {
+        document.getElementById("podium2Name").textContent = allPlayers[1].name;
+        document.getElementById("podium2Score").textContent = allPlayers[1].score.toLocaleString();
+      }
+      if (allPlayers[2]) {
+        document.getElementById("podium3Name").textContent = allPlayers[2].name;
+        document.getElementById("podium3Score").textContent = allPlayers[2].score.toLocaleString();
+      }
+
+      const myRank = allPlayers.findIndex(p => p.isMe) + 1;
+      document.getElementById("statHighestRank").textContent = `#${myRank} Global`;
+
+      const listEl = document.getElementById("leaderboardList");
+      listEl.innerHTML = allPlayers.slice(3).map((p, idx) => {
+        const rank = idx + 4;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl ${p.isMe ? "bg-gradient-to-r from-amber-500/25 to-purple-600/30 border border-amber-400/60" : "bg-[#120b29]/75 border border-purple-500/15"}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 text-xs font-black ${p.isMe ? "text-amber-300" : "text-purple-300"}">#${rank}</span>
+              <div class="w-8 h-8 rounded-full bg-purple-700/50 border border-purple-400/40 flex items-center justify-center text-xs font-black text-white shrink-0">
+                ${p.name.charAt(0).toUpperCase()}
+              </div>
+              <div class="truncate">
+                <div class="text-xs font-extrabold ${p.isMe ? "text-amber-300" : "text-white"} truncate">${p.name}</div>
+                <div class="text-[10px] text-pink-300 font-semibold">💎 ${p.gems.toLocaleString()}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-black text-white">${p.score.toLocaleString()}</div>
+              <div class="text-[9px] text-purple-300">pts</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderShop() {
+      document.getElementById("shopGemBalance").textContent = appState.gems.toLocaleString();
+      document.getElementById("shopReviveCount").textContent = appState.revives;
+
+      const skinsGrid = document.getElementById("skinsShopGrid");
+      skinsGrid.innerHTML = SKINS_CATALOG.map(skin => {
+        const owned = appState.ownedSkins.includes(skin.id);
+        const equipped = appState.equippedSkin === skin.id;
+        let btnHtml = `<button onclick="buyOrEquipSkin('${skin.id}', ${skin.price})" class="btn-gold w-full py-1.5 rounded-xl text-[11px]">${skin.price} 💎</button>`;
+        if (equipped) {
+          btnHtml = `<button disabled class="w-full py-1.5 rounded-xl text-[10px] font-black bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">Equipped</button>`;
+        } else if (owned) {
+          btnHtml = `<button onclick="buyOrEquipSkin('${skin.id}', 0)" class="btn-purple w-full py-1.5 rounded-xl text-[11px]">Equip</button>`;
+        }
+        return `
+          <div class="glass-panel rounded-2xl p-2.5 text-center flex flex-col justify-between">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br ${skin.color} flex items-center justify-center text-2xl shadow-md mb-1.5">
+              ${skin.icon}
+            </div>
+            <div class="text-[11px] font-extrabold text-white mb-2 truncate">${skin.name}</div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join("");
+
+      const starsList = document.getElementById("starsBundlesList");
+      starsList.innerHTML = STARS_BUNDLES.map(b => `
+        <div class="glass-panel rounded-2xl p-3 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-lg">⭐</div>
+            <div>
+              <h3 class="text-xs font-black text-white">${b.title}</h3>
+              <p class="text-[11px] text-purple-200">${b.desc}</p>
+            </div>
+          </div>
+          <button onclick="simulateStarsPurchase('${b.id}')" class="btn-gold px-3 py-2 rounded-xl text-xs shrink-0">
+            ⭐ ${b.stars}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function buyOrEquipSkin(skinId, price) {
+      if (appState.ownedSkins.includes(skinId)) {
+        appState.equippedSkin = skinId;
+        saveState();
+        haptic("success");
+        showToast(`Equipped ${skinId}!`);
+        renderAllUI();
+        return;
+      }
+      if (appState.gems < price) {
+        haptic("error");
+        showToast("Not enough Gems! Watch an Ad or play games.");
+        return;
+      }
+      appState.gems -= price;
+      appState.ownedSkins.push(skinId);
+      appState.equippedSkin = skinId;
+      saveState();
+      haptic("success");
+      showToast(`🎉 Unlocked & Equipped ${skinId}!`);
+      renderAllUI();
+    }
+
+    function buyRevivePack() {
+      if (appState.gems < 150) {
+        haptic("error");
+        showToast("Need 150 Gems for Revive Pack!");
+        return;
+      }
+      appState.gems -= 150;
+      appState.revives += 3;
+      saveState();
+      haptic("success");
+      showToast("❤️‍🔥 +3 Revive Tokens Added!");
+      renderAllUI();
+    }
+
+    function runSimulationModal(title, subtitle, onComplete) {
+      const overlay = document.getElementById("simOverlay");
+      document.getElementById("simTitle").textContent = title;
+      document.getElementById("simSubtitle").textContent = subtitle;
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+        onComplete();
+      }, 1700);
+    }
+
+    function watchRewardedAd() {
+      haptic("medium");
+      runSimulationModal("Playing Rewarded Ad...", "Claiming +50 Gems & +1 Revive Token", () => {
+        appState.gems += 50;
+        appState.revives += 1;
+        saveState();
+        haptic("success");
+        showToast("🎬 Ad Complete: +50 💎 & +1 Revive!");
+        renderAllUI();
+      });
+    }
+
+    function simulateStarsPurchase(bundleId) {
+      const bundle = STARS_BUNDLES.find(b => b.id === bundleId);
+      if (!bundle) return;
+      haptic("medium");
+      runSimulationModal(`Telegram Stars (${bundle.stars} ⭐)`, `Unlocking ${bundle.title}...`, () => {
+        appState.gems += bundle.gems;
+        appState.revives += bundle.revives;
+        addXp(600);
+        saveState();
+        haptic("success");
+        showToast(`⭐ Purchased ${bundle.title}!`);
+        renderAllUI();
+      });
+    }
+
+    function addXp(amount) {
+      appState.xp += amount;
+      while (appState.xp >= appState.nextLevelXp) {
+        appState.xp -= appState.nextLevelXp;
+        appState.level += 1;
+        appState.nextLevelXp = Math.round(appState.nextLevelXp * 1.15);
+        showToast(`🎊 LEVEL UP! You reached Level ${appState.level}!`);
+      }
+    }
+
+    function renderProfile() {
+      const name = tgUser.first_name || "Basar";
+      const initial = name.charAt(0).toUpperCase();
+
+      document.getElementById("headerUserName").textContent = name;
+      document.getElementById("headerUserLevel").textContent = `Lv.${appState.level}`;
+      document.getElementById("profileDisplayName").textContent = name;
+      document.getElementById("profileLevelBadge").textContent = `Level ${appState.level}`;
+      document.getElementById("equippedSkinTag").textContent = appState.equippedSkin;
+
+      if (tgUser.photo_url) {
+        document.getElementById("headerAvatar").innerHTML = `<img src="${tgUser.photo_url}" alt="${name}" class="w-full h-full object-cover rounded-full"/>`;
+        document.getElementById("profileAvatarBox").innerHTML = `<img src="${tgUser.photo_url}" alt="${name}" class="w-full h-full object-cover rounded-full"/>`;
+      } else {
+        document.getElementById("headerAvatarInitial").textContent = initial;
+        document.getElementById("profileAvatarBox").textContent = initial;
+      }
+
+      const xpPct = Math.min(100, Math.round((appState.xp / appState.nextLevelXp) * 100));
+      document.getElementById("profileXpText").textContent = `${appState.xp.toLocaleString()} / ${appState.nextLevelXp.toLocaleString()} XP`;
+      document.getElementById("profileXpBar").style.width = `${xpPct}%`;
+
+      document.getElementById("statTotalScore").textContent = appState.totalScore.toLocaleString();
+      document.getElementById("statGemsCollected").textContent = appState.gems.toLocaleString();
+      document.getElementById("statGamesPlayed").textContent = appState.gamesPlayed;
+      document.getElementById("statWinStreak").textContent = `${appState.streakDays} Days`;
+
+      let unlockedCount = 0;
+      const achGrid = document.getElementById("achievementsGrid");
+      achGrid.innerHTML = ACHIEVEMENTS_LIST.map(a => {
+        const unlocked = a.check(appState);
+        if (unlocked) unlockedCount++;
+        return `
+          <div class="glass-panel rounded-2xl p-2 text-center ${unlocked ? "border border-amber-400/60" : "opacity-45 grayscale"}">
+            <div class="text-xl mb-1">${a.icon}</div>
+            <div class="text-[10px] font-extrabold text-white leading-tight">${a.name}</div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("statAchievements").textContent = `${unlockedCount} / ${ACHIEVEMENTS_LIST.length}`;
+
+      const actList = document.getElementById("recentActivityList");
+      actList.innerHTML = appState.recentActivity.slice(0, 5).map(act => `
+        <div class="flex items-center justify-between text-xs border-b border-white/5 last:border-0 pb-2 last:pb-0">
+          <div>
+            <span class="font-extrabold text-white">Played ${act.game}</span>
+            <span class="block text-[10px] text-purple-300">${act.time}</span>
+          </div>
+          <div class="text-right">
+            <span class="font-black text-amber-300">+${act.score.toLocaleString()} pts</span>
+            <span class="block text-[10px] text-pink-400 font-bold">+${act.gems} 💎</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAllUI() {
+      document.getElementById("headerGemCount").textContent = appState.gems.toLocaleString();
+      document.getElementById("heroBestScore").textContent = (appState.highScores.temple_run_3d || 5680).toLocaleString();
+      document.getElementById("catalogReviveCount").textContent = appState.revives;
+      renderNotifications();
+      renderDailyStreak();
+      renderGames();
+      renderLeaderboard();
+      renderShop();
+      renderProfile();
+    }
+
+    // --------------------------------------------------------------------------
+    // E. EMBEDDED PLAYABLE ARCADE MINI-GAME ENGINE (Awards Score, Gems & XP)
+    // --------------------------------------------------------------------------
+    const canvas = document.getElementById("arcadeCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let miniGame = {
+      active: false,
+      over: false,
+      gameId: "temple_run_3d",
+      gameTitle: "Temple Run 3D",
+      mode: "runner",
+      lane: 1, // 0, 1, 2
+      jumpTimer: 0,
+      score: 0,
+      gems: 0,
+      speedMult: 1,
+      entities: [],
+      bullets: [],
+      spawnTimer: 0,
+      lastTime: 0,
+      rafId: null
+    };
+
+    function resizeArcadeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width * Math.min(window.devicePixelRatio || 1, 2);
+        canvas.height = rect.height * Math.min(window.devicePixelRatio || 1, 2);
+      }
+    }
+
+    function launchArcadeGame(gameId) {
+      const g = GAMES_CATALOG.find(item => item.id === gameId) || GAMES_CATALOG[0];
+      miniGame.gameId = g.id;
+      miniGame.gameTitle = g.title;
+      miniGame.mode = g.mode;
+
+      document.getElementById("modalGameTitle").textContent = `${g.title} — ${g.subtitle}`;
+      document.getElementById("modalGameHint").textContent =
+        g.mode === "shooter"
+          ? "Move Left/Right & Tap Boost to Fire Plasma Bolts!"
+          : "Tap Left/Right to Switch Lanes & Jump over Hazards!";
+
+      const modal = document.getElementById("arcadeGameModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      resizeArcadeCanvas();
+      restartMiniGame();
+    }
+
+    function restartMiniGame() {
+      miniGame.active = true;
+      miniGame.over = false;
+      miniGame.lane = 1;
+      miniGame.jumpTimer = 0;
+      miniGame.score = 0;
+      miniGame.gems = 0;
+      miniGame.speedMult = 1.0;
+      miniGame.entities = [];
+      miniGame.bullets = [];
+      miniGame.spawnTimer = 0;
+      miniGame.lastTime = performance.now();
+
+      document.getElementById("roundControls").classList.remove("hidden");
+      document.getElementById("roundOverBox").classList.add("hidden");
+
+      cancelAnimationFrame(miniGame.rafId);
+      miniGame.rafId = requestAnimationFrame(loopMiniGame);
+    }
+
+    function miniGameInput(action) {
+      if (!miniGame.active || miniGame.over) return;
+      haptic("light");
+      if (action === "left" && miniGame.lane > 0) {
+        miniGame.lane--;
+      } else if (action === "right" && miniGame.lane < 2) {
+        miniGame.lane++;
+      } else if (action === "action") {
+        if (miniGame.mode === "shooter") {
+          miniGame.bullets.push({ lane: miniGame.lane, y: 0.82 });
+        } else if (miniGame.jumpTimer <= 0) {
+          miniGame.jumpTimer = 0.55;
+        }
+      }
+    }
+
+    function finishMiniGameRound() {
+      miniGame.over = true;
+      miniGame.active = false;
+      haptic("error");
+
+      const earnedScore = Math.floor(miniGame.score);
+      const earnedGems = miniGame.gems;
+      const earnedXp = Math.max(40, Math.floor(earnedScore / 12) + earnedGems * 15);
+
+      document.getElementById("earnedScoreText").textContent = `+${earnedScore.toLocaleString()} pts`;
+      document.getElementById("earnedGemsText").textContent = `+${earnedGems} 💎`;
+      document.getElementById("earnedXpText").textContent = `+${earnedXp} XP`;
+      document.getElementById("modalReviveLeft").textContent = appState.revives;
+      document.getElementById("roundReviveBtn").disabled = appState.revives <= 0;
+
+      document.getElementById("roundControls").classList.add("hidden");
+      document.getElementById("roundOverBox").classList.remove("hidden");
+    }
+
+    function useRoundRevive() {
+      if (appState.revives <= 0) return;
+      appState.revives--;
+      saveState();
+      haptic("success");
+      miniGame.over = false;
+      miniGame.active = true;
+      miniGame.entities = miniGame.entities.filter(e => e.y < 0.45);
+      miniGame.lastTime = performance.now();
+      document.getElementById("roundControls").classList.remove("hidden");
+      document.getElementById("roundOverBox").classList.add("hidden");
+      miniGame.rafId = requestAnimationFrame(loopMiniGame);
+      showToast("❤️‍🔥 Revived! Keep running!");
+    }
+
+    function closeArcadeModal() {
+      cancelAnimationFrame(miniGame.rafId);
+      if (miniGame.score > 0 || miniGame.gems > 0) {
+        const finalScore = Math.floor(miniGame.score);
+        const finalGems = miniGame.gems;
+        const gainedXp = Math.max(40, Math.floor(finalScore / 12) + finalGems * 15);
+
+        appState.totalScore += finalScore;
+        appState.gems += finalGems;
+        appState.gamesPlayed += 1;
+        if (finalScore > (appState.highScores[miniGame.gameId] || 0)) {
+          appState.highScores[miniGame.gameId] = finalScore;
+        }
+        addXp(gainedXp);
+        appState.recentActivity.unshift({
+          game: miniGame.gameTitle,
+          score: finalScore,
+          gems: finalGems,
+          time: "Just now"
+        });
+        saveState();
+        showToast(`Saved +${finalScore} pts & +${finalGems} 💎!`);
+      }
+
+      miniGame.active = false;
+      const modal = document.getElementById("arcadeGameModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      renderAllUI();
+    }
+
+    function loopMiniGame(now) {
+      if (!miniGame.active || miniGame.over) return;
+      const dt = Math.min(0.05, (now - miniGame.lastTime) / 1000);
+      miniGame.lastTime = now;
+
+      miniGame.speedMult = Math.min(2.6, miniGame.speedMult + dt * 0.045);
+      miniGame.score += dt * 140 * miniGame.speedMult;
+      if (miniGame.jumpTimer > 0) miniGame.jumpTimer -= dt;
+
+      // Spawn obstacles, coins, diamonds
+      miniGame.spawnTimer -= dt * miniGame.speedMult;
+      if (miniGame.spawnTimer <= 0) {
+        miniGame.spawnTimer = 0.62;
+        const lane = Math.floor(Math.random() * 3);
+        const r = Math.random();
+        let kind = "coin";
+        if (r < 0.42) kind = "hazard";
+        else if (r < 0.62) kind = "diamond";
+        miniGame.entities.push({ lane, y: -0.06, kind });
+      }
+
+      // Update bullets (for shooter mode)
+      for (let i = miniGame.bullets.length - 1; i >= 0; i--) {
+        miniGame.bullets[i].y -= dt * 1.45;
+        if (miniGame.bullets[i].y < -0.05) miniGame.bullets.splice(i, 1);
+      }
+
+      // Update entities & collisions
+      for (let i = miniGame.entities.length - 1; i >= 0; i--) {
+        const ent = miniGame.entities[i];
+        ent.y += dt * 0.56 * miniGame.speedMult;
+
+        // Bullet hits hazard
+        if (ent.kind === "hazard") {
+          const hitIdx = miniGame.bullets.findIndex(b => b.lane === ent.lane && Math.abs(b.y - ent.y) < 0.07);
+          if (hitIdx !== -1) {
+            miniGame.bullets.splice(hitIdx, 1);
+            miniGame.entities.splice(i, 1);
+            miniGame.score += 75;
+            haptic("light");
+            continue;
+          }
+        }
+
+        // Player collision at y ~ 0.84
+        if (ent.lane === miniGame.lane && Math.abs(ent.y - 0.84) < 0.065) {
+          if (ent.kind === "hazard") {
+            if (miniGame.jumpTimer <= 0) {
+              finishMiniGameRound();
+              return;
+            }
+          } else if (ent.kind === "diamond") {
+            miniGame.gems += 3;
+            miniGame.score += 120;
+            miniGame.entities.splice(i, 1);
+            haptic("success");
+            continue;
+          } else {
+            miniGame.gems += 1;
+            miniGame.score += 40;
+            miniGame.entities.splice(i, 1);
+            haptic("light");
+            continue;
+          }
+        }
+
+        if (ent.y > 1.08) miniGame.entities.splice(i, 1);
+      }
+
+      // Render Canvas
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Perspective 3-Lane Neon Track
+      const laneCenters = [W * 0.22, W * 0.5, W * 0.78];
+      ctx.strokeStyle = "rgba(168, 85, 247, 0.32)";
+      ctx.lineWidth = 3;
+      [W * 0.36, W * 0.64].forEach(x => {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      });
+
+      // Draw entities
+      miniGame.entities.forEach(ent => {
+        const cx = laneCenters[ent.lane];
+        const cy = ent.y * H;
+        if (ent.kind === "hazard") {
+          ctx.fillStyle = "#ef4444";
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(cx - 28, cy - 18, 56, 36, 10);
+          ctx.fill();
+          ctx.stroke();
+        } else if (ent.kind === "diamond") {
+          ctx.fillStyle = "#ff4da6";
+          ctx.strokeStyle = "#7ef9ff";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - 22);
+          ctx.lineTo(cx + 20, cy);
+          ctx.lineTo(cx, cy + 22);
+          ctx.lineTo(cx - 20, cy);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // Draw bullets
+      ctx.fillStyle = "#22d3ee";
+      miniGame.bullets.forEach(b => {
+        const cx = laneCenters[b.lane];
+        ctx.fillRect(cx - 4, b.y * H - 14, 8, 22);
+      });
+
+      // Draw Player Avatar
+      const px = laneCenters[miniGame.lane];
+      const py = 0.84 * H - (miniGame.jumpTimer > 0 ? Math.sin((miniGame.jumpTimer / 0.55) * Math.PI) * 46 : 0);
+      const scale = miniGame.jumpTimer > 0 ? 1.2 : 1.0;
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = appState.equippedSkin === "Gold Aura" ? "#fbbf24" : "#a855f7";
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Crown icon on player
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.moveTo(-12, 6);
+      ctx.lineTo(-14, -8);
+      ctx.lineTo(-5, -1);
+      ctx.lineTo(0, -11);
+      ctx.lineTo(5, -1);
+      ctx.lineTo(14, -8);
+      ctx.lineTo(12, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      document.getElementById("roundScore").textContent = Math.floor(miniGame.score).toLocaleString();
+      document.getElementById("roundGems").textContent = miniGame.gems;
+      document.getElementById("roundSpeed").textContent = `${miniGame.speedMult.toFixed(1)}x`;
+
+      miniGame.rafId = requestAnimationFrame(loopMiniGame);
+    }
+
+    // Touch swipe & keyboard support inside playable modal
+    let swipeX = 0, swipeY = 0;
+    canvas.addEventListener("touchstart", e => {
+      swipeX = e.touches[0].clientX;
+      swipeY = e.touches[0].clientY;
+    }, { passive: true });
+    canvas.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - swipeX;
+      const dy = e.changedTouches[0].clientY - swipeY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) {
+        miniGameInput("action");
+        return;
+      }
+      if (Math.abs(dx) > Math.abs(dy)) {
+        miniGameInput(dx < 0 ? "left" : "right");
+      } else if (dy < 0) {
+        miniGameInput("action");
+      }
+    }, { passive: true });
+
+    window.addEventListener("keydown", e => {
+      if (!miniGame.active) return;
+      if (e.code === "ArrowLeft" || e.code === "KeyA") miniGameInput("left");
+      else if (e.code === "ArrowRight" || e.code === "KeyD") miniGameInput("right");
+      else if (e.code === "ArrowUp" || e.code === "Space") {
+        e.preventDefault();
+        miniGameInput("action");
+      }
+    });
+
+    // Weekly Countdown Timer
+    let countdownSec = 4 * 86400 + 18 * 3600 + 42 * 60 + 19;
+    setInterval(() => {
+      if (countdownSec > 0) countdownSec--;
+      const d = Math.floor(countdownSec / 86400);
+      const h = Math.floor((countdownSec % 86400) / 3600);
+      const m = Math.floor((countdownSec % 3600) / 60);
+      const s = countdownSec % 60;
+      const el = document.getElementById("weeklyCountdown");
+      if (el) {
+        el.textContent = `${String(d).padStart(2, "0")}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+      }
+    }, 1000);
+
+    // Initial render
+    renderAllUI();
+  </script>
+</body>
+</html>
