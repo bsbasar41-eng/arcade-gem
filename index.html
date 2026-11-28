@@ -748,6 +748,16 @@
         badge: "HOT"
       },
       {
+        id: "snake",
+        title: "Neon Snake",
+        subtitle: "Gem Snake",
+        category: "action",
+        desc: "Guide the neon snake, collect gems and grow without crashing.",
+        mode: "snake",
+        accent: "from-emerald-500/30 to-purple-900/80",
+        badge: "NEW"
+      },
+      {
         id: "stellar_runner",
         title: "Stellar Runner",
         subtitle: "Hyperdrive Dash",
@@ -1290,6 +1300,11 @@
     }
 
     function launchArcadeGame(gameId) {
+      if (gameId === "temple_run_3d" || gameId === "snake") {
+        openEmbeddedGame(gameId === "snake" ? "Neon Snake" : "Temple Run 3D", gameId === "snake" ? "snake.html" : "Temple Run 3D.html");
+        return;
+      }
+
       const g = GAMES_CATALOG.find(item => item.id === gameId) || GAMES_CATALOG[0];
       miniGame.gameId = g.id;
       miniGame.gameTitle = g.title;
@@ -1307,6 +1322,22 @@
 
       resizeArcadeCanvas();
       restartMiniGame();
+    }
+
+ 
+    function openEmbeddedGame(title, url) {
+      let modal = document.getElementById("embeddedGameShell");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "embeddedGameShell";
+        modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:#080313;display:flex;flex-direction:column;";
+        modal.innerHTML = '<div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:linear-gradient(135deg,#32126a,#160b32);color:white;font:800 16px Inter,sans-serif;border-bottom:1px solid #fbbf24;"><span id="embeddedGameTitle"></span><button id="embeddedGameClose" style="border:1px solid #fbbf24;border-radius:12px;padding:8px 14px;color:#fbbf24;background:#180b30;">✕ CLOSE</button></div><iframe id="embeddedGameFrame" style="flex:1;width:100%;border:0;background:#000;" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+        document.body.appendChild(modal);
+        document.getElementById("embeddedGameClose").onclick=()=>{document.getElementById("embeddedGameFrame").src="about:blank";modal.style.display="none";};
+      }
+      document.getElementById("embeddedGameTitle").textContent=title;
+      document.getElementById("embeddedGameFrame").src=url;
+      modal.style.display="flex";
     }
 
     function restartMiniGame() {
