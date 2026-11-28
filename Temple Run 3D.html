@@ -1813,62 +1813,14 @@
 
     function revivePlayer() {
       if (state.revivesUsed >= state.maxRevives) return;
+      // Revive is intentionally locked until a server-side TBC ad verification
+      // bridge is connected. A client-side timer must never grant a reward.
       const adOverlay = document.getElementById("adOverlay");
       const adCountdownText = document.getElementById("adCountdownText");
       adOverlay.classList.add("active");
-
-      let sec = 3;
-      adCountdownText.textContent = `Reviving in ${sec}s...`;
-      const timer = setInterval(() => {
-        sec--;
-        if (sec > 0) {
-          adCountdownText.textContent = `Reviving in ${sec}s...`;
-        } else {
-          clearInterval(timer);
-          adOverlay.classList.remove("active");
-
-          state.revivesUsed++;
-          state.isGameOver = false;
-          state.isPaused = false;
-          state.isFallingOff = false;
-          state.playerY = 0;
-          state.velY = 0;
-          state.isJumping = false;
-          state.laneIndex = 1;
-          state.lateralOffset = 0;
-          state.invincibleTimer = 3.5;
-          shieldBubble.visible = true;
-
-          const safeSeg = segments.find(s => s.type === "straight" && s.startPos.distanceTo(playerGroup.position) < 42);
-          if (safeSeg) {
-            state.moveDir = safeSeg.dir;
-            const fwd = DIR_VECTORS[safeSeg.dir];
-            playerGroup.position.set(
-              safeSeg.startPos.x + fwd.x * 8,
-              0,
-              safeSeg.startPos.z + fwd.z * 8
-            );
-          } else {
-            playerGroup.position.y = 0;
-          }
-
-          const fwd = DIR_VECTORS[state.moveDir];
-          for (let i = activeObstacles.length - 1; i >= 0; i--) {
-            const rel = new THREE.Vector3().subVectors(activeObstacles[i].pos, playerGroup.position);
-            const distAhead = rel.dot(fwd);
-            if (distAhead > -4 && distAhead < 22) {
-              scene.remove(activeObstacles[i].mesh);
-              activeObstacles.splice(i, 1);
-            }
-          }
-
-          gameOverModal.classList.remove("active");
-          SoundFX.revive();
-          triggerHaptic("success");
-          updateHUD();
-          showToast("REVIVED! SHIELD ON");
-        }
-      }, 800);
+      adCountdownText.textContent = "Reward ad verification is not connected yet.";
+      setTimeout(() => adOverlay.classList.remove("active"), 2200);
+      showToast("VERIFIED AD BRIDGE NOT CONNECTED");
     }
 
     function resetGame() {
